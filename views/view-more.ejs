@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>view more</title>
+  <link rel="stylesheet" href="/stylesheet/view_more.css">
+  <style>
+    .download{
+      text-decoration: none;
+      color: crimson;
+      margin-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="view_more">
+  <h3>Details of <%=alldata.pasent_name%></h3>
+  <pre>name -           <%=alldata.pasent_name %></pre>
+  <pre>address -        <%=alldata.address %></pre>
+  <pre>mobile-no -      <%=alldata.mobile_no %></pre>
+  <pre>gender -         <%=alldata.gender %></pre>
+  <pre>age -            <%=alldata.age %></pre>
+  <pre>state -          <%=alldata.state %></pre>
+  <pre>distric -        <%=alldata.distric %></pre>
+  <pre>amount -          <%=alldata.amount %></pre>
+  <pre>Date -           <%= alldata.date%></pre>
+  <a href="/view-all-pasent">go back</a>
+  <a href="/downlod/<%=alldata._id %>" class="download">Download</a>
+  </div>
+  
+</body>
+</html>

@@ -1,0 +1,67 @@
+
+body{
+  margin-top: 20px;
+}
+
+.doctor{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.doctor_d{
+  height: 150px;
+  width: 180px;
+  border: 3px solid darkgray;
+  border-radius: 10px;
+  box-shadow: 2px 2px 1px 1px rgba(169, 169, 169, 0.53);
+}
+
+.information p{
+  font-size: 13px;
+  padding-left: 5px ;
+  font-weight: bold;
+}
+
+.add_doctor{
+  text-decoration: none;
+  color:white;
+  background-color: blue;
+  height: 25px;
+  width: 80px;
+  text-align: center;
+  padding: 9px 0px 0px 0px;
+  border-radius: 5px;
+  margin-top: 160px;
+  margin-left: 20px;
+  font-size: 15px;
+}
+
+.back{
+  background-color: crimson;
+}
+
+@media(min-width:300px) and (max-width:450px)
+{
+  .doctor_d{
+    margin-left: 15px;
+  }
+  .doctor{
+    gap: 10px;
+  }
+  .add_doctor{
+    margin-top: 50px;
+    margin-left: 60px;
+  }
+}
+
+.view{
+  text-decoration: none;
+  margin-left: 20px;
+  color: rgb(114, 91, 8);
+}
+.delete{
+  text-decoration: none;
+  margin-left: 60px;
+  color: rgb(114, 91, 8);
+}

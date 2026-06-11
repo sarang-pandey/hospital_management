@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment</title>
+  <link rel="stylesheet" href="/stylesheet/remove.css">
+</head>
+<body>
+  <div class="contener">
+    <h3>Payment</h3>
+    <form action="/payment" method="post">
+      <div class="inputs">
+      <input type="text" placeholder="Enter patient name" name="pname" class="input">
+      <input type="text" placeholder="Enter address" name="paddress" class="input">
+      <input type="number" placeholder="Enter number" name="mobile_no" class="input">
+      <input type="number" placeholder="Enter amount" name="amount" id="amount">
+      </div>
+      <div class="buttons">
+        <input type="submit" value="Pament" class="submit">
+        <a href="/hospital">Cancel</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>

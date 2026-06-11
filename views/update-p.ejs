@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>update p</title>
+  <link rel="stylesheet" href="/stylesheet/update.css">
+</head>
+<body>
+  <div class="contener">
+    <a href="/" class="a">go to home</a>
+    <h3>Update pasent details</h3>
+    <form action="/update/<%=alldata.id%>" method="post">
+      <div class="form-div">
+        <div class="inputs-div">
+          <div>
+          <p>pasent name</p>
+          <input type="text" placeholder="enter name" name="pasent_name" value="<%= alldata.pasent_name %>">
+          </div>
+          <div class="div">
+          <p>address</p>
+          <input type="text" placeholder="enter address" name="address" class="inputs" value="<%=alldata.address %>">
+          </div>
+          <div>
+            <p>mobile-no</p>
+          <input type="number" placeholder="mobile no. " name="mobile_no" id="margin" value="<%=alldata.mobile_no %>">
+          </div>
+          <div class="div">
+            <p>gender</p>
+          <input type="text" placeholder="gender" name="gender" class="inputs" id="margin" value="<%=alldata.gender %>">
+          </div>
+          <div><p>age</p>
+          <input type="number" placeholder="age" name="age" class="margin" id="margin" value="<%=alldata.age %>">
+          </div>
+          <div class="div">
+            <p>distric</p>
+          <input type="text" placeholder="enter distric name" name="distric" class="inputs" id="margin" value="<%=alldata.distric %>">
+          </div>
+          <div>
+            <p>state</p>
+          <input type="text" placeholder="enter state name" name="state" id="margin" value="<%=alldata.state %>">
+          </div>
+          
+        </div>
+      </div>
+      <a href="/update-pasent" class="back">back</a>
+      <a href="/hospital" class="cancel">Cancel</a>
+      <input type="submit" value="update" class="submit">
+    </form>
+  </div>
+  
+</body>
+</html>

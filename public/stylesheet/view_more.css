@@ -1,0 +1,26 @@
+.view_more{
+  height: 430px;
+  width: 450px;
+  padding-left: 20px;
+  border-radius: 15px;
+  margin-left: 30%;
+  background-color: aliceblue;
+  display: inline-block;
+  overflow:scroll;
+}
+
+
+@media(max-width:600px){
+  .view_more{
+    margin-left: 8%;
+  }
+}
+
+@media (min-width:300px) and (max-width:400px)
+{
+  .view_more{
+    margin-left: 0%;
+    width: 300px;
+    height: 600px;
+  }
+}

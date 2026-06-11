@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>view-all-pasent</title>
+  <link rel="stylesheet" href="/stylesheet/view-p.css">
+</head>
+<body>
+  <a href="/hospital" class="go-back">go back home</a>
+  <div class="contener">
+    <% if(hosdata.length >0){%>
+    <% hosdata.forEach((pasent)=>{%>
+      <div class="pasent">
+        <div class="pasent-data">
+          <p>name - <%=pasent.pasent_name %></p>
+          <p>address - <%=pasent.address%></p>
+          <p>mobile-no - <%=pasent.mobile_no%></p>
+        </div>
+        <div class="edit-and-delete">
+          <a href="/view-more/<%=pasent.id%>">view more</a>
+        <a href="/edit-p/<%=pasent.id%>">edit</a>
+        <a href="/delete/<%=pasent.id%>">delete</a>
+        
+      </div>
+      </div>
+      
+      <%})%>
+      <%}else{%>
+        <h3 class="none">not any pasent</h3>
+        <%}%>
+
+  </div>
+</body>
+</html>

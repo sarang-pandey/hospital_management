@@ -1,0 +1,31 @@
+a{
+  text-decoration: none;
+  border: 2px solid darkgray;
+  padding: 6px 15px 6px 15px;
+  border-radius: 6px;
+  background-color:cornflowerblue;
+  margin: 150px 0px 0px 150px;
+}
+
+.apoinmentData{
+  height: 370px;
+  width: 350px;
+  border: 2px solid darkgray;
+  padding-left: 20px;
+  border-radius: 15px;
+  margin-left: 30%;
+}
+
+@media(max-width:600px){
+  .apoinmentData{
+    margin-left: 13%;
+  }
+}
+
+@media (min-width:300px) and (max-width:400px)
+{
+  .apoinmentData{
+    margin-left: 0%;
+    width: 300px;
+  }
+}

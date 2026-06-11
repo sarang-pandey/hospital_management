@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>add-pasent</title>
+  <link rel="stylesheet" href="/stylesheet/add.css">
+</head>
+<body>
+  <div class="contener">
+    <!-- <h2>Welcome to hospital management</h2> -->
+    <h3>Add Pasent Details</h3>
+    <form action="/add" method="post">
+      <div class="form-div">
+        <div class="inputs-div">
+          <div>
+          <p>Pasent name</p>
+          <input type="text" placeholder="Enter name" name="pasent_name">
+          </div>
+          <div class="div">
+          <p>Address</p>
+          <input type="text" placeholder="Enter address" name="address" class="inputs">
+          </div>
+          <div>
+            <p>Mobile-no</p>
+          <input type="number" placeholder="Mobile no. " name="mobile_no" id="margin">
+          </div>
+          <div class="div">
+            <p>Gender</p>
+          <input type="text" placeholder="Gender" name="gender" class="inputs" id="margin">
+          </div>
+          <div><p>Age</p>
+          <input type="number" placeholder="Age" name="age" class="margin" id="margin">
+          </div>
+          <div class="div">
+            <p>Distric</p>
+          <input type="text" placeholder="Enter distric name" name="distric" class="inputs" id="margin">
+          </div>
+          <div>
+            <p>State</p>
+          <input type="text" placeholder="Enter state name" name="state" id="margin">
+          </div>
+          <div class="div">
+            <p>Payment</p>
+          <input type="number" name="amount" class="margin" id="margin" placeholder="Enter amount" value="00">
+          </div>
+          
+        </div>
+      </div>
+      <a href="/hospital" class="cancel">Cancel</a>
+      <input type="submit" value="Add" class="submit">
+    </form>
+  </div>
+  
+</body>
+</html>

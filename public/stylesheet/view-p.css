@@ -1,0 +1,52 @@
+body{
+  background-color: rgba(156, 156, 8, 0.507);
+}
+
+.pasent{
+  height: 150px;
+  width: 170px;
+  background-color: rgba(0, 0, 0, 0.753);
+  border-radius: 5px;
+  margin-top: 25px;
+}
+.contener{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+.pasent-data p{
+  color: white;
+  font-size: 14px;
+  margin-left: 10px;
+  margin-top: 2px;
+}
+.edit-and-delete{
+  display: flex;
+  gap: 10px;
+  margin-top: 40px;
+  margin-left: 10px;
+}
+.edit-and-delete a{
+  text-decoration: none;
+  color:crimson;
+}
+.go-back{
+  text-decoration: none;
+}
+.none{
+  color: white;
+}
+.edit-and-delete a:hover{
+  border: 1px solid darkgray;
+  border-radius: 4px;
+  background-color: darkgray;
+}
+
+@media (max-width:400px)
+{
+  .contener{
+    flex-wrap: wrap;
+    flex-direction: column;
+    margin-left: 50px;
+  }
+}

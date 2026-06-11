@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor View</title>
+  <link rel="stylesheet" href="/stylesheet/doctor_view.css">
+</head>
+<body>
+  <div class="doctor">
+      <%if(doctor_data.length >0){%>
+      <%doctor_data.forEach((doct)=>{%>
+        <div class="doctor_d">
+          <div class="information">
+            <p>Name - <%=doct.name %></p>
+            <p>Specialization - <%=doct.specialization%></p>
+            <p>Timing - <%=doct.timing %></p>
+          </div>
+          <a href="/delete_doc/<%=doct.id%>" class="delete">Delete</a>
+        </div>
+        <%})%>
+      <%}else{%>
+        <h4>not available any doctor</h4>
+        <%}%>
+          <a href="/doctor" class="add_doctor">Add Doctor</a>
+          <a href="/hospital" class="add_doctor back">Back</a>
+        </div>
+      </div>
+</body>
+</html>

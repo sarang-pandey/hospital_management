@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Apoinment</title>
+  <link rel="stylesheet" href="/stylesheet/apoinment_view.css">
+</head>
+<body>
+  <div class="doctor">
+      <%if(apoinmentdata.length >0){%>
+      <%apoinmentdata.forEach((apoin)=>{%>
+        <div class="doctor_d">
+          <div class="information">
+            <p>Patient Id - <%=apoin.patientId %></p>
+            <p>Doctor Id - <%=apoin.doctorId%></p>
+            <p>Timing - <%=apoin.date %></p>
+          </div>
+          <a href="/view_apoin/<%=apoin.id%>" class="view">View</a>
+          <a href="/delete_apoin/<%=apoin.id%>" class="delete">Delete</a>
+        </div>
+        <%})%>
+      <%}else{%>
+        <h4>not available any apoinment</h4>
+        <%}%>
+          <a href="/hospital" class="add_doctor back">Back</a>
+        </div>
+      </div>
+</body>
+</html>

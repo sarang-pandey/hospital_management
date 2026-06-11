@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor</title>
+  <link rel="stylesheet" href="/stylesheet/doctor.css">
+</head>
+<body>
+  <div class="contener">
+    <!-- <h2>Welcome to hospital management</h2> -->
+    <!-- <h3>Add Doctor Details</h3> -->
+    <form action="/add_doctor" method="post">
+      <div class="form-div">
+        <div class="inputs-div">
+          <h3 class="doctor_heading">Add Doctor Details</h3>
+          <div>
+          <p>Doctor Name</p>
+          <input type="text" placeholder="Doctor Name" name="name" class="doctor_input">
+          </div>
+
+          <div>
+          <p>Specialization</p>
+          <input type="text" placeholder="Specialization" name="specialization" class="doctor_input">
+          </div>
+          
+          <div>
+          <p>Timing</p>
+          <input type="text" placeholder="Timing" name="timing" class="doctor_input">
+          </div>
+          <div>
+            <div class="add_cancle">
+              <input type="submit" value="Add" class="submit">
+              <a href="/hospital" class="cancel">Cancel</a>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+  
+</body>
+</html>

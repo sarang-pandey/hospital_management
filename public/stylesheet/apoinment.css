@@ -1,0 +1,152 @@
+.apoinment{
+  height: 420px;
+  width: 40%;
+  border: 2px solid darkgray;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0px 0px 0px 35px;
+  margin-left: 30%;
+  border-radius: 10px;
+  margin-top: 50px;
+}
+.inputdiv
+{
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 60px;
+}
+
+.inputdiv p{
+  width: 70%;
+  color: darkgray;
+}
+
+.apoinment h2{
+  margin-left: 25%;
+  color: rgba(76, 0, 130, 0.724);
+}
+
+.apoinment .input{
+  height: 23px;
+  width: 70%;
+  outline: none;
+  border: 2px solid darkgray;
+  border-radius: 5px;
+  padding:3px 0px 3px 5px;
+  font-size: 14px;
+}
+
+.ok{
+  height: 33px;
+  width: 65px;
+  outline: none;
+  border:  2px solid darkgray;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.ok_cancel{
+  margin-left: 30px;
+}
+#ok_cancel{
+  margin-bottom: 50px;
+}
+
+.ok_cancel a{
+  text-decoration: none;
+  border: 2px solid darkgray;
+  padding: 5px 8px 7px 8px;
+  border-radius: 6px;
+  margin-left: 80px;
+  font-size: 16px;
+}
+.ok:hover{
+  border-top-color: yellow;
+  border-left-color: blue;
+  border-right-color: darkred;
+  border-bottom-color: green;
+  box-shadow: 2px 2px 2px darkgray;
+  color: crimson;
+  font-size: 18px;
+}
+.ok_cancel a:hover{
+   border-top-color: yellow;
+  border-left-color: blue;
+  border-right-color: darkred;
+  border-bottom-color: green;
+  box-shadow: 2px 2px 2px darkgray;
+  color: crimson;
+  font-size: 18px;
+}
+
+.successful{
+  color: green;
+  margin: 100px 0px 0px 40%;
+  visibility:hidden;
+}
+
+@media (min-width:500px) and (max-width:600px){
+  .apoinment{
+    width: 60%;
+    margin-left: 15%;
+  }
+  .successful{
+    margin-left: 25%;
+  }
+}
+
+@media (min-width:350px) and (max-width:450px){
+  .apoinment{
+    width: 67%;
+    margin-left: 10%;
+  }
+
+  .ok_cancel a{
+    margin-left: 50px;
+  }
+  .ok_cancel{
+    margin-left: 20px;
+  }
+  .successful{
+    margin-left: 14%;
+  }
+}
+
+@media (min-width:400px) and (max-width:500px){
+  .apoinment{
+    width: 67%;
+    margin-left: 10%;
+  }
+
+  .ok_cancel a{
+    margin-left: 50px;
+  }
+  .ok_cancel{
+    margin-left: 20px;
+  }
+}
+
+@media (min-width:700px) and (max-width:800px){
+  .apoinment{
+    width: 60%;
+    margin-left: 15%;
+  }
+
+  .successful{
+    margin-left:30%;
+  }
+}
+
+@media (min-width:600px) and (max-width:700px){
+  .apoinment{
+    width: 60%;
+    margin-left: 15%;
+  }
+   
+  .successful{
+    margin-left: 25%;
+  }
+
+}
+

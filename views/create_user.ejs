@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apoinment</title>
+  <link rel="stylesheet" href="stylesheet/apoinment.css">
+</head>
+<body>
+  <div class="parent_div">
+    <form action="/create_user" method="post">
+      <div class="apoinment">
+        <h2>Apoinment</h2>
+        <div class="inputdiv">
+          <p>User Name</p>
+          <input type="text" placeholder="Enter your name" name="user_name" class="input">
+          <p>Mobole No</p>
+        <input type="text" placeholder="Enter your mobile no.." name="mobile_no" class="input">
+          <p>Address</p>
+        <input type="text" placeholder="Enter your address" name="address" class="input">
+        </div>
+        <div class="ok_cancel" id="ok_cancel">
+          <input type="submit" value="OK" class="ok">
+          <a href="/hospital">Cancel</a>
+        </div>
+    </div>
+    </form>
+  </div>
+  <h2 class="successful">Apoinment add successful</h2>
+</body>
+</html>

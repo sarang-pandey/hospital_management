@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Apoinment</title>
+  <link rel="stylesheet" href="/stylesheet/view_apoin.css">
+</head>
+<body>
+  <div class="apoinmentData">
+    <div class="patientD">
+      <h3>Patient Details</h3>
+      <pre>Patient Name - <%=patientData.pasent_name %></pre>
+      <pre>Patient Address - <%=patientData.address %></pre>
+      <pre>Patient Mobile No - <%=patientData.mobile_no %></pre>
+    </div>
+    <div class="doctorD">
+      <h3>Doctor Details</h3>
+      <pre>Doctor Name - <%=doctorData.name %></pre>
+      <pre>Specislization - <%=doctorData.specialization %></pre>
+      <pre>Timing - <%=doctorData.timing %></pre>
+    </div>
+    <a href="/view_apoinment">Back</a>
+  </div>
+</body>
+</html>

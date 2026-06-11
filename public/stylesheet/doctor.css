@@ -1,0 +1,100 @@
+.inputs-div{
+  height: 400px;
+  width: 40%;
+  border: 2.2px solid darkgray;
+  margin-left: 25%;
+  padding: 10px 0px 0px 75px;
+  border-radius: 5px;
+  border-bottom-right-radius: 80px;
+  border-top-left-radius: 80px;
+  margin-top: 50px;
+ }
+
+.doctor_heading{
+  color: crimson;
+  font-size: 21px;
+  margin-left: 13%;
+  margin-top: 5px;
+}
+
+.doctor_input{
+  height: 28px;
+  width: 65%;
+  border-radius: 6px;
+  outline: none;
+  border: 1.5px solid darkgray;
+  font-size: 14px;
+ }
+
+ .submit{
+  height: 30px;
+  width: 75px;
+  color:rgb(212, 62, 7);
+  border-radius: 6px;
+  outline: none;
+  font-size: 16px;
+  cursor: pointer;
+ }
+
+ .cancel{
+  text-decoration: none;
+  border: 1px solid black;
+  padding: 5px 9px 6px 9px;
+  border-radius: 6px;
+  margin-left: 25%;
+  cursor: pointer;
+ }
+
+
+  .cancel:hover{
+
+    font-size: 18px;
+    box-shadow: 2px 2px 2px darkgray;
+  }
+  .submit:hover{
+    font-size: 20px;
+    box-shadow: 2.5px 2px 2px darkgray;
+  }
+
+ .add_cancle{
+  margin: 25px 0px 0px 0px;
+ }
+
+ @media(max-width:600px){
+  .inputs-div{
+    margin-left: 80px;
+    width: 60%;
+    border-bottom-right-radius: 50px;
+    border-top-left-radius: 50px;
+    padding-left: 50px;
+  }
+  .doctor_input{
+    height: 25px;
+    width: 230px;
+  }
+  .cancel{
+    margin-left: 70px;
+  }
+ }
+
+ @media(min-width:600px) and (max-width:800px)
+ {
+  .inputs-div{
+    margin-left: 80px;
+    width: 60%;
+    border-bottom-right-radius: 50px;
+    border-top-left-radius: 50px;
+    padding-left: 50px;
+  }
+  .doctor_input{
+    width: 250px;
+  }
+ }
+
+ @media(min-width:300px) and (max-width:450px){
+  .inputs-div{
+    margin-left: 20px;
+    width: 80%;
+    padding-left: 30px;
+  }
+ }

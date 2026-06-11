@@ -1,0 +1,2899 @@
+                                                                                           
+                                                                                                      Hos.js
+
+const express=require("express");
+const app=express();
+const Add=require('./models/add');
+const Users=require('./models/crete');
+const mongoose=require('mongoose');
+const path=require('path');
+const bcrypt=require("bcrypt");
+const cookieParser=require('cookie-parser');
+const jwt=require('jsonwebtoken');
+const { log } = require("async");
+const { long } = require("webidl-conversions");
+const session=require('express-session');
+const doctor=require('./models/doctor');
+const apoinment=require('./models/appointment');
+app.set("view engine","ejs")
+app.use(express.json());
+app.use(express.urlencoded({extended:true}));
+app.use(express.static(path.join(__dirname,"public")));
+app.use(cookieParser());
+
+mongoose.connect("mongodb://127.0.0.1:27017/HospitalData");
+
+async function create(req,res,next)
+{
+  let us=await Users.findOne({UserName:"sarang pandey"});
+  if(us)
+  {
+    next();
+    return;
+  }
+  else{
+      const hashp=await bcrypt.hash("sara123",10);
+        let use=new Users({
+        UserName:"sarang pandey",
+        Password:hashp,
+        Age:20,
+        Mobile_no:9792007014
+       });
+       await use.save();
+  }
+
+  next();
+};
+
+app.get('/',create,(req,res)=>
+{
+  let cook=req.cookies.user;
+  if(cook)
+  {
+    return res.redirect("hospital");
+  }
+  else{
+    return res.render("login-page");
+  }
+})
+
+
+app.post('/login',async (req,res)=>
+{
+  let {UserName,Password}=req.body;
+  try{
+    let chek=await Users.findOne({UserName});
+  if(!chek)
+  {
+    alert("something is rong");
+    return res.redirect("/");
+  }
+  const match=await bcrypt.compare(Password,chek.Password);
+  if(match)
+  {
+    res.cookie("user",chek.UserName,{
+      httpOnly: true,
+      maxAge:60*60*1000
+    })
+    return res.redirect("hospital");
+  }else{
+    return res.redirect("/");
+  }
+  }catch(err){
+    console.log(err);
+    return res.send("Error");
+  }
+});
+
+function authmiddleware(req,res,next)
+{
+  if(req.cookies.user){
+    next();
+  }
+  else{
+    return res.redirect("/");
+  }
+}
+
+app.get('/hospital',authmiddleware,(req,res)=>
+{
+  res.render("hospital");
+})
+
+app.get('/doctor',authmiddleware,(req,res)=>
+{
+  res.render("doctor");
+});
+
+app.post('/add_doctor',async(req,res)=>
+{
+  const {name,specialization,timing}=req.body;
+  if(name && specialization && timing)
+  {
+    let d=new doctor({
+    name,
+    specialization,
+    timing
+  });
+  await d.save();
+  res.render("hospital");
+  }
+  else{
+    res.render("doctor");
+  }
+});
+
+app.get('/delete_doc/:id',authmiddleware,async(req,res)=>
+{
+  let deletedoc=await doctor.findOneAndDelete({_id:req.params.id});
+  res.redirect("/view_doctor");
+})
+
+app.get('/view_doctor',authmiddleware,async(req,res)=>
+{
+  let doc=await doctor.find();
+  res.render("doctor_view",{doctor_data:doc});
+})
+
+app.get('/apoinment',authmiddleware,(req,res)=>
+{
+  res.render("apoinment");
+})
+
+app.post('/add-apoinment',async(req,res)=>
+{
+  const {patient,doctor_name}=req.body;
+  if(patient && doctor_name)
+  {
+    let patientid=await Add.findOne({pasent_name:patient});
+    let doctorid=await doctor.findOne({name:doctor_name});
+    if(!patientid || !doctorid)
+    {
+      return res.send("Patient Ya Doctor Data Not Fount");
+    }
+    let apoin=new apoinment({
+      patientId:patientid._id,
+      doctorId:doctorid._id,
+      date:doctorid.timing
+    });
+    await apoin.save();
+    return res.redirect("/view_apoinment");
+  }
+  else{
+    res.send("somthing is rong");
+  }
+})
+
+app.get('/view_apoinment',authmiddleware,async(req,res)=>
+{
+  let apoinmentdata=await apoinment.find();
+  res.render("view_apoinment",{apoinmentdata});
+});
+
+app.get('/view_apoin/:id',async(req,res)=>
+{
+  let apoin=await apoinment.findOne({_id:req.params.id});
+  let patientData=await Add.findOne({_id:apoin.patientId});
+  let doctorData=await doctor.findOne({_id:apoin.doctorId});
+  res.render("view_apoin",{patientData,doctorData});
+});
+
+app.get('/delete_apoin/:id',authmiddleware,async(req,res)=>
+{
+  let del=await apoinment.findOneAndDelete({_id:req.params.id});
+  res.redirect("/view_apoinment");
+})
+
+app.get('/logout',authmiddleware,(req,res)=>
+{
+  res.clearCookie("user",{
+    path:'/'
+  });
+  return res.redirect("/");
+})
+
+app.get('/add-pasent',authmiddleware,(req,res)=>
+{
+  res.render("add");
+});
+
+
+app.post('/add', async (req,res)=>
+{
+  let {pasent_name,address,mobile_no,gender,age,weight,state,distric,dob,amount}=req.body;
+  let t=new Add({
+    pasent_name,
+    address,
+    mobile_no,
+    gender,
+    age,
+    weight,
+    state,
+    distric,
+    dob,
+    amount
+  })
+  await t.save();
+  res.redirect('/add-pasent');
+})
+
+
+app.get('/view-all-pasent',authmiddleware,authmiddleware,async(req,res)=>
+{
+  let s=await Add.find();
+  res.render("view-all-pasent",{hosdata:s});
+})
+
+app.get('/view-more/:id',authmiddleware,async(req,res)=>
+{
+  let alldata=await Add.findOne({_id:req.params.id});
+  res.render("view-more",{alldata});
+
+})
+
+app.get('/delete/:id', authmiddleware,async (req,res)=> {
+  let user=await Add.findOneAndDelete({_id:req.params.id});
+  res.redirect("/view-all-pasent");
+})
+
+app.get('/edit-p/:id',authmiddleware,async(req,res)=>
+{
+  let alldata=await Add.findOne({_id:req.params.id});
+  if(alldata)
+  {
+    res.render("update-p",{alldata});
+  }
+  else{
+    res.redirect("view-all-pasent");
+  }
+})
+
+app.get('/remove-pasent',(req,res)=>
+{
+  res.render("remove");
+})
+
+app.post('/remove',async (req,res)=>
+{
+  let {pname,paddress,mobileno}=req.body;
+  let remove=await Add.findOne({pasent_name:pname,address:paddress,mobile_no:mobileno});
+  if(remove)
+  {
+    let pasent=await Add.findOneAndDelete({_id:id});
+    res.redirect('/hospital');
+  }
+  else{
+    res.redirect("remove-pasent");
+  }
+})
+
+app.get('/update-pasent', authmiddleware,async (req,res)=>{
+  res.render("for-update");
+})
+app.post('/update-p',async (req,res)=>
+{
+  let {pname,paddress,mobileno}=req.body;
+  let alldata=await Add.findOne({pasent_name:pname,address:paddress,mobile_no:mobileno});
+  if(alldata)
+  {
+    res.render("update-p",{alldata});
+  }
+  else{
+    res.redirect("update-pasent");
+  }
+})
+
+app.post('/update/:id',async (req,res)=>
+{
+  let {pasent_name,address,mobile_no,gender,age,weight,state,distric,dob}=req.body;
+  let update=await Add.findOneAndUpdate({_id:req.params.id},{pasent_name,address,mobile_no,gender,age,weight,state,distric,dob});
+  res.redirect("/hospital");
+});
+
+
+app.get('/search-pasent',authmiddleware,(req,res)=>
+{
+  res.render("search-pasent");
+})
+
+app.post('/search',async(req,res)=>
+{
+  let {pname,paddress,mobileno}=req.body;
+  let alldata=await Add.findOne({pasent_name:pname,address:paddress,mobile_no:mobileno} );
+  if(alldata)
+  {
+    res.render("search",{alldata});
+  }
+  else{
+    res.redirect("search-pasent");
+  }
+})
+
+app.get('/payment-page',authmiddleware,(req,res)=>
+{
+  res.render("payment-page");
+});
+
+app.post('/payment',async (req,res)=>
+{
+  let {pname,paddress,mobile_no,amount}=req.body;
+    let find_pasent=await Add.findOne({pasent_name:pname,address:paddress,mobile_no});
+    let am=find_pasent.amount;
+      let str=`${amount}+${am}`;
+      let final_amount=eval(str);
+      let pay_pasent=await Add.findOneAndUpdate({pasent_name:pname,address:paddress,mobile_no},{amount:final_amount});
+      if(find_pasent)
+     {
+      res.redirect("hospital");    
+     }
+     else{
+       res.redirect("payment-page");
+      }
+  
+})
+
+app.get('/view-medicine',authmiddleware,(req,res)=>
+{
+  res.render("view-medicine");
+})
+app.listen(3000);
+
+
+
+                                                                                       Views/hospital.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/stylesheet/hospital.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  <title>Hospital</title>
+</head>
+<body>
+  <div class="contener">
+     <header id="header">
+      <div class="section-div">
+      <div class="logo-img">
+        <img src="/images/pexels-karola-g-4386467.jpg" alt="">
+      </div>
+      <i class="fa-solid fa-bars" id="icon"></i>
+      <div class="section">
+        <a href="/Add-pasent">Add</a>
+        <a href="/view-all-pasent">View</a>
+        <a href="/remove-pasent">Remove</a>
+        <a href="/update-pasent">Update</a>
+        <a href="/search-pasent">Search</a>
+        <a href="/payment-page">Payment</a>
+        <div class="login-create">
+          <a href="/logout">Logout</a></section>
+        </div>
+        <!-- <a href="/logout">logout</a> -->
+         
+      </div>
+     </div>
+     </header>
+     <main>
+      <div class="hos-image">
+      <img src="/images/hospitalimage.jpeg" alt="hogpital image" class="hospital-image">
+      </div>
+     </main>
+     <footer>
+      <div class="footer">
+        <div class="insta">
+          <i class="fa-brands fa-instagram"></i>
+         <!-- <i class="fa-brands fa-square-instagram"></i> -->
+        <p>sarang_pandey_09 / anuj_tiwari</p>
+        </div>
+        <div class="facebook">
+          <i class="fa-brands fa-facebook"></i>
+          <p>anuj_tiwari</p>
+        </div>
+        <div class="contect">
+          <i class="fa-solid fa-phone"></i>
+          <p>9792007014 / 6393090632</p>
+        </div>
+        <div class="linkedin">
+          <i class="fa-brands fa-linkedin"></i>
+          <p>sarang pandey / anuj tiwari</p>
+        </div>
+        <div class="address">
+          <i class="fa-solid fa-location-dot"></i>
+          <p>mahaveer prashad tripathi pg college, vijaypur mirzapur</p>
+        </div>
+      </div>
+     </footer>
+    
+      </div>
+      <select name="selct" id="sec">
+        <option value="/opt">
+          <a href="/doctor">doc</a>
+        </option>
+      </select>
+
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" integrity="sha512-NcZdtrT77bJr4STcmsGAESr06BYGE8woZdSdEgqnpyqac7sugNO+Tr4bGwGF3MsnEkGKhU2KL2xh6Ec+BqsaHA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+      <script src="/javascript/hosp.js"></script>
+</body>
+</html>
+
+
+
+
+
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hospital_management_system</title>
+  <link rel="stylesheet" href="/stylesheet/hospital.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+</head>
+<body>
+  <div id="contener">
+    <div class="empty_div">
+      <i class="fa-solid fa-bars" id="ic"></i>
+      <h2>Hospital Managament</h2>
+      <i class="fa-light fa-square"></i>
+    </div>
+    <div class="sum_innerdiv_innerdiv2">
+      <div class="innerdiv">
+        <div class="all-a">
+          <a href="/add-pasent">add pasent</a>
+          <a href="/view-all-pasent">view all pasent</a>
+          <a href="/remove-pasent">remove pasent</a>
+          <a href="/update-pasent">update pasent</a>
+          <a href="/search-pasent">search pasent</a>
+          <a href="/payment">payment</a>
+          <a href="/view-sit">view sit</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html> -->
+
+
+
+
+
+
+
+                                            Views/login_page.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login</title>
+  <link rel="stylesheet" href="/stylesheet/login.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+</head>
+<body>
+  <form action="/login" method="post">
+    <div class="contener">
+      <!-- <i class="fa-sharp fa-thin fa-circle-user-circle-check"></i> -->
+      <!-- <i class="fa-duotone fa-solid fa-circle-user-circle-check"></i> -->
+       <!-- <i class="fa-sharp fa-light fa-circle-user-circle-exclamation"></i> -->
+      <h3 class="h3">Login</h3>
+      <div class="inputs">
+      <input type="text" placeholder="UserName" name="UserName">
+      <input type="password" placeholder="Password" name="Password">
+      </div>
+      <div class="login-or-create">
+        <input type="submit" value="Login" id="login">
+      </div>
+    </div>
+  </form>
+</body>
+</html>
+
+
+                                                        Views/adds.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>add-pasent</title>
+  <link rel="stylesheet" href="/stylesheet/add.css">
+</head>
+<body>
+  <div class="contener">
+    <!-- <h2>Welcome to hospital management</h2> -->
+    <h3>Add Pasent Details</h3>
+    <form action="/add" method="post">
+      <div class="form-div">
+        <div class="inputs-div">
+          <div>
+          <p>Pasent name</p>
+          <input type="text" placeholder="Enter name" name="pasent_name">
+          </div>
+          <div class="div">
+          <p>Address</p>
+          <input type="text" placeholder="Enter address" name="address" class="inputs">
+          </div>
+          <div>
+            <p>Mobile-no</p>
+          <input type="number" placeholder="Mobile no. " name="mobile_no" id="margin">
+          </div>
+          <div class="div">
+            <p>Gender</p>
+          <input type="text" placeholder="Gender" name="gender" class="inputs" id="margin">
+          </div>
+          <div><p>Age</p>
+          <input type="number" placeholder="Age" name="age" class="margin" id="margin">
+          </div>
+          <div class="div">
+            <p>Distric</p>
+          <input type="text" placeholder="Enter distric name" name="distric" class="inputs" id="margin">
+          </div>
+          <div>
+            <p>State</p>
+          <input type="text" placeholder="Enter state name" name="state" id="margin">
+          </div>
+          <div class="div">
+            <p>Payment</p>
+          <input type="number" name="amount" class="margin" id="margin" placeholder="Enter amount" value="00">
+          </div>
+          
+        </div>
+      </div>
+      <a href="/hospital" class="cancel">Cancel</a>
+      <input type="submit" value="Add" class="submit">
+    </form>
+  </div>
+
+</body>
+</html>
+
+
+
+                                             Views/view_all_pasent.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>view-all-pasent</title>
+  <link rel="stylesheet" href="/stylesheet/view-p.css">
+</head>
+<body>
+  <a href="/hospital" class="go-back">go back home</a>
+  <div class="contener">
+    <% if(hosdata.length >0){%>
+    <% hosdata.forEach((pasent)=>{%>
+      <div class="pasent">
+        <div class="pasent-data">
+          <p>name - <%=pasent.pasent_name %></p>
+          <p>address - <%=pasent.address%></p>
+          <p>mobile-no - <%=pasent.mobile_no%></p>
+        </div>
+        <div class="edit-and-delete">
+          <a href="/view-more/<%=pasent.id%>">view more</a>
+        <a href="/edit-p/<%=pasent.id%>">edit</a>
+        <a href="/delete/<%=pasent.id%>">delete</a>
+        
+      </div>
+      </div>
+      
+      <%})%>
+      <%}else{%>
+        <h3 class="none">not any pasent</h3>
+        <%}%>
+
+  </div>
+</body>
+</html>
+
+
+
+
+                                                         
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                          Views/view_more.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>view more</title>
+  <link rel="stylesheet" href="/stylesheet/view_more.css">
+  <style>
+    .download{
+      text-decoration: none;
+      color: crimson;
+      margin-left: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="view_more">
+  <h3>Details of <%=alldata.pasent_name%></h3>
+  <pre>name -           <%=alldata.pasent_name %></pre>
+  <pre>address -        <%=alldata.address %></pre>
+  <pre>mobile-no -      <%=alldata.mobile_no %></pre>
+  <pre>gender -         <%=alldata.gender %></pre>
+  <pre>age -            <%=alldata.age %></pre>
+  <pre>state -          <%=alldata.state %></pre>
+  <pre>distric -        <%=alldata.distric %></pre>
+  <pre>money -          <%=alldata.amount %></pre>
+  <pre>Date -           <%= alldata.date%></pre>
+  <a href="/view-all-pasent">go back</a>
+  <a href="" download="pasent-details" class="download">Download</a>
+  </div>
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                     Views/remove.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>remove</title>
+  <link rel="stylesheet" href="/stylesheet/remove.css">
+</head>
+<body>
+  <div class="contener">
+    <h3>Remove Pasent</h3>
+    <form action="/remove" method="post">
+      <div class="inputs">
+      <input type="text" placeholder="Enter pasent name" name="pname" class="input">
+      <input type="text" placeholder="Enter address" name="paddress" class="input">
+      <input type="number" placeholder="Mobile no" name="mobileno" class="input">
+      </div>
+      <div class="buttons">
+        <input type="submit" value="Remove" class="submit">
+        <a href="/hospital">Cancel</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
+
+
+
+
+                                                        Views/for_update.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For update</title>
+  <link rel="stylesheet" href="/stylesheet/for-update.css">
+</head>
+<body>
+  <div class="contener">
+    <h3>For Update Patient</h3>
+    <form action="/update-p" method="post">
+      <div class="inputs">
+      <input type="text" placeholder="Enter patient name" name="pname" class="input">
+      <input type="text" placeholder="Enter address" name="paddress" class="input">
+      <input type="number" placeholder="Mobile mo" name="mobileno" class="input">
+      </div>
+      <div class="buttons">
+        <input type="submit" value="OK" class="submit">
+        <a href="/hospital">Cancel</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
+
+
+
+                                                        
+                                                Views/update_p.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>update p</title>
+  <link rel="stylesheet" href="/stylesheet/update.css">
+</head>
+<body>
+  <div class="contener">
+    <a href="/" class="a">go to home</a>
+    <h3>Update pasent details</h3>
+    <form action="/update/<%=alldata.id%>" method="post">
+      <div class="form-div">
+        <div class="inputs-div">
+          <div>
+          <p>pasent name</p>
+          <input type="text" placeholder="enter name" name="pasent_name" value="<%= alldata.pasent_name %>">
+          </div>
+          <div class="div">
+          <p>address</p>
+          <input type="text" placeholder="enter address" name="address" class="inputs" value="<%=alldata.address %>">
+          </div>
+          <div>
+            <p>mobile-no</p>
+          <input type="number" placeholder="mobile no. " name="mobile_no" id="margin" value="<%=alldata.mobile_no %>">
+          </div>
+          <div class="div">
+            <p>gender</p>
+          <input type="text" placeholder="gender" name="gender" class="inputs" id="margin" value="<%=alldata.gender %>">
+          </div>
+          <div><p>age</p>
+          <input type="number" placeholder="age" name="age" class="margin" id="margin" value="<%=alldata.age %>">
+          </div>
+          <div class="div">
+            <p>distric</p>
+          <input type="text" placeholder="enter distric name" name="distric" class="inputs" id="margin" value="<%=alldata.distric %>">
+          </div>
+          <div>
+            <p>state</p>
+          <input type="text" placeholder="enter state name" name="state" id="margin" value="<%=alldata.state %>">
+          </div>
+          
+        </div>
+      </div>
+      <a href="/update-pasent" class="back">back</a>
+      <a href="/hospital" class="cancel">Cancel</a>
+      <input type="submit" value="update" class="submit">
+    </form>
+  </div>
+  
+</body>
+</html>
+
+
+
+                                                  Views/search_pasent.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>search patient</title>
+  <link rel="stylesheet" href="/stylesheet/remove.css">
+</head>
+<body>
+  <div class="contener">
+    <h3>Search Patient</h3>
+    <form action="/search" method="post">
+      <div class="inputs">
+      <input type="text" placeholder="Enter patient name" name="pname" class="input">
+      <input type="text" placeholder="Enter address" name="paddress" class="input">
+      <input type="number" placeholder="Mobile no" name="mobileno" class="input">
+      </div>
+      <div class="buttons">
+        <input type="submit" value="Search" class="submit">
+        <a href="/hospital">Cancel</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
+
+
+
+
+                                                        Views/search.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>search</title>
+</head>
+<body>
+  <h3>Details of <%=alldata.pasent_name%></h3>
+  <p>patient name - <%=alldata.pasent_name %></p>
+  <p>patient address - <%=alldata.address %></p>
+  <p>patient mobile-no - <%=alldata.mobile_no %></p>
+  <p>patient gender - <%=alldata.gender %></p>
+  <p>patient age - <%=alldata.age %></p>
+  <p>patient weight - <%=alldata.weight %></p>
+  <p>patient state - <%=alldata.state %></p>
+  <p>patient distric - <%=alldata.distric %></p>
+  <p>patient dob - <%=alldata.dob %></p>
+  <a href="/search-pasent">go back to home</a>
+</body>
+</html>
+
+
+
+
+
+
+
+
+                                                         Views/payment-page.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment</title>
+  <link rel="stylesheet" href="/stylesheet/remove.css">
+</head>
+<body>
+  <div class="contener">
+    <h3>Payment</h3>
+    <form action="/payment" method="post">
+      <div class="inputs">
+      <input type="text" placeholder="Enter patient name" name="pname" class="input">
+      <input type="text" placeholder="Enter address" name="paddress" class="input">
+      <input type="number" placeholder="Enter number" name="mobile_no" class="input">
+      <input type="number" placeholder="Enter amount" name="amount" id="amount">
+      </div>
+      <div class="buttons">
+        <input type="submit" value="Pament" class="submit">
+        <a href="/hospital">Cancel</a>
+      </div>
+    </form>
+  </div>
+</body>
+</html>
+
+
+
+                                                                                                 Views/doctor.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor</title>
+  <link rel="stylesheet" href="/stylesheet/doctor.css">
+</head>
+<body>
+  <div class="contener">
+    <!-- <h2>Welcome to hospital management</h2> -->
+    <!-- <h3>Add Doctor Details</h3> -->
+    <form action="/add_doctor" method="post">
+      <div class="form-div">
+        <div class="inputs-div">
+          <h3 class="doctor_heading">Add Doctor Details</h3>
+          <div>
+          <p>Doctor Name</p>
+          <input type="text" placeholder="Doctor Name" name="name" class="doctor_input">
+          </div>
+
+          <div>
+          <p>Specialization</p>
+          <input type="text" placeholder="Specialization" name="specialization" class="doctor_input">
+          </div>
+          
+          <div>
+          <p>Timing</p>
+          <input type="text" placeholder="Timing" name="timing" class="doctor_input">
+          </div>
+          <div>
+            <div class="add_cancle">
+              <input type="submit" value="Add" class="submit">
+              <a href="/hospital" class="cancel">Cancel</a>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+    </form>
+  </div>
+  
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                Views/doctor_view.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Doctor View</title>
+  <link rel="stylesheet" href="/stylesheet/doctor_view.css">
+</head>
+<body>
+  <div class="doctor">
+      <%if(doctor_data.length >0){%>
+      <%doctor_data.forEach((doct)=>{%>
+        <div class="doctor_d">
+          <div class="information">
+            <p>Name - <%=doct.name %></p>
+            <p>Specialization - <%=doct.specialization%></p>
+            <p>Timing - <%=doct.timing %></p>
+          </div>
+          <a href="/delete_doc/<%=doct.id%>" class="delete">Delete</a>
+        </div>
+        <%})%>
+      <%}else{%>
+        <h4>not available any doctor</h4>
+        <%}%>
+          <a href="/doctor" class="add_doctor">Add Doctor</a>
+          <a href="/hospital" class="add_doctor back">Back</a>
+        </div></div>
+    </body></html>
+
+                                                          Views/apoinment.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apoinment</title>
+  <link rel="stylesheet" href="stylesheet/apoinment.css">
+</head>
+<body>
+  <div class="parent_div">
+    <form action="/add-apoinment" method="post">
+      <div class="apoinment">
+        <h2>Apoinment</h2>
+        <div class="inputdiv">
+          <p>Patient Name</p>
+          <input type="text" placeholder="Enter Patient Name" name="patient" class="input">
+          <p>Doctor Name</p>
+        <input type="text" placeholder="Enter Doctor Name" name="doctor_name" class="input">
+        </div>
+        <div class="ok_cancel">
+          <input type="submit" value="OK" class="ok">
+          <a href="/hospital">Cancel</a>
+        </div>
+    </div>
+    </form>
+  </div>
+</body>
+</html>
+
+                                                              Views/view_apoin.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Apoinment</title>
+  <link rel="stylesheet" href="/stylesheet/view_apoin.css">
+</head>
+<body>
+  <div class="apoinmentData">
+    <div class="patientD">
+      <h3>Patient Details</h3>
+      <pre>Patient Name - <%=patientData.pasent_name %></pre>
+      <pre>Patient Address - <%=patientData.address %></pre>
+      <pre>Patient Mobile No - <%=patientData.mobile_no %></pre>
+    </div>
+    <div class="doctorD">
+      <h3>Doctor Details</h3>
+      <pre>Doctor Name - <%=doctorData.name %></pre>
+      <pre>Specislization - <%=doctorData.specialization %></pre>
+      <pre>Timing - <%=doctorData.timing %></pre>
+    </div>
+    <a href="/view_apoinment">Back</a>
+  </div>
+</body>
+</html>
+
+
+
+                                                Views/view_apoinment.ejs
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>View Apoinment</title>
+  <link rel="stylesheet" href="/stylesheet/apoinment_view.css">
+</head>
+<body>
+  <div class="doctor">
+      <%if(apoinmentdata.length >0){%>
+      <%apoinmentdata.forEach((apoin)=>{%>
+        <div class="doctor_d">
+          <div class="information">
+            <p>Patient Id - <%=apoin.patientId %></p>
+            <p>Doctor Id - <%=apoin.doctorId%></p>
+            <p>Timing - <%=apoin.date %></p>
+          </div>
+          <a href="/view_apoin/<%=apoin.id%>" class="view">View</a>
+          <a href="/delete_apoin/<%=apoin.id%>" class="delete">Delete</a>
+        </div>
+        <%})%>
+      <%}else{%>
+        <h4>not available any apoinment</h4>
+        <%}%>
+          <a href="/hospital" class="add_doctor back">Back</a>
+        </div></div>
+</body></html>
+
+                                            Public/images
+1.	        Hospitalimage.jpeg
+2.	        pexels-karola-g-4386467.jpg
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                                                 Public/javascript/hosp.js
+
+let icon=document.querySelector("#icon");
+let header=document.querySelector("#header");
+let image=document.querySelector(".logo-img img");
+let count=0;
+let c=0;
+let div;
+let selec;
+icon.addEventListener("click",()=>
+{
+    if(count===0 && c==0)
+    {
+        div=document.createElement("div");
+        div.className="new-div";
+        header.append(div);
+        icon.style.color="red";
+
+        let ul=document.createElement("ul");
+        div.append(ul);
+        let li=document.createElement("li");
+
+        let add=document.createElement("a");
+        add.href="/add-pasent";
+        add.innerText="Add";
+        li.appendChild(add);
+        ul.appendChild(li);
+
+        let view=document.createElement("a");
+        let li2=document.createElement("li");
+        view.href="/view-all-pasent";
+        view.innerText="View";
+        li2.appendChild(view);
+        ul.appendChild(li2);
+
+        let remove=document.createElement("a");
+        let li3=document.createElement("li");
+        remove.href="/remove-pasent";
+        remove.innerText="Remove";
+        li3.appendChild(remove);
+        ul.appendChild(li3);
+
+        let update=document.createElement("a");
+        let li4=document.createElement("li");
+        update.href="/update-pasent";
+        update.innerText="Update";
+        li4.appendChild(update);
+        ul.appendChild(li4);
+
+        let search=document.createElement("a");
+        let li5=document.createElement("li");
+        search.href="/search-pasent";
+        search.innerText="Search";
+        li5.appendChild(search);
+        ul.appendChild(li5);
+
+        let payment=document.createElement("a");
+        let li6=document.createElement("li");
+        payment.href="/payment-page";
+        payment.innerText="Payment";
+        li6.appendChild(payment);
+        ul.appendChild(li6);
+        
+        let logout=document.createElement("a");
+        let li9=document.createElement("li");
+        logout.href="/logout";
+        logout.innerText="Logout";
+        li9.appendChild(logout);
+        ul.appendChild(li9);
+
+        count=1;
+
+    }
+    else{
+        if(div)
+        {
+            icon.style.color="black";
+            div.remove();
+            count=0;
+        }
+    }
+    
+})
+
+
+image.addEventListener("click",()=>
+{
+    if(c==0 && count==0)
+    {
+        selec=document.createElement("select");
+        selec.className="select";
+        header.append(selec);
+
+        let empty_option=document.createElement("option");
+        selec.append(empty_option);
+
+        let doctor_option=document.createElement("option");
+        doctor_option.value="/doctor";
+        doctor_option.innerText="Doctor";
+        selec.append(doctor_option);
+
+        let view_doctor=document.createElement("option");
+        view_doctor.value="/view_doctor";
+        view_doctor.innerText="View Doctor";
+        selec.append(view_doctor);
+
+        let apoinment_option=document.createElement("option");
+        apoinment_option.value="/apoinment";
+        apoinment_option.innerText="Apoinment";
+        selec.append(apoinment_option);
+
+        let view_apoinment_option=document.createElement("option");
+        view_apoinment_option.value="/view_apoinment";
+        view_apoinment_option.innerText="View Apoinment";
+        selec.append(view_apoinment_option);
+
+        c=1;
+        selec.addEventListener("change",function()
+        {
+            if(this.value){
+                window.location.href=this.value;
+            }
+        });
+    }
+    else{
+        if(selec){
+            selec.remove();
+            c=0;
+        }
+    }
+});
+
+let tl=gsap.timeline();
+
+tl.from(".section a",{
+    y:-60,
+    delay:0.2,
+    duration:0.7,
+    stagger:0.1
+})
+
+gsap.from(".image2",{
+    y:-50,
+    delay:0.4,
+    duration:1,
+})
+
+
+
+
+
+
+
+
+                                    Public/stylesheet/hospital.css
+
+main{
+  height: 100%;
+  width: 100%;
+ }
+ 
+.section{
+  display: flex;
+  gap: 14%;
+  align-items: center;
+  margin-left: 8%;
+}
+#icon{
+  margin-top: 1px;
+  margin-left: 1px;
+  visibility: hidden;
+}
+.section-div
+{
+  display: flex;
+  height: 52px;
+  width: 100%;
+  background-color:blue;
+}
+.logo-img img{
+  height: 50px;
+  width: 50px;
+  border-radius: 50%;
+  margin-top: 0.95px;
+  margin-left: 0.7px;
+  cursor: pointer;
+}
+.section a{
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.img-1{
+  overflow: hidden;
+}
+.section a{
+  text-decoration: none;
+  color: white;
+}
+.login-create{          
+  display: flex;
+}
+
+.div{
+  height: 0px;
+  width: 0px;
+}
+
+.select{
+  height: 30px;
+  width: 130px;
+  border: 3px solid darkgray;
+  outline: none;
+  border-radius: 5px;
+}
+
+.footer{
+  height: 120px;
+  width: 100%;
+  background-color:rgba(0, 0, 255, 0.712);
+  /* background-color: rgba(0, 0, 0, 0.293); */
+  margin-top: 50px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-top: 5px;
+}
+.new-div{
+  height: 160px;
+  width: 100px;
+  background-color:rgba(0, 0, 0, 0.712);
+  margin-top: 50px;
+  display: flex;
+  border-bottom-left-radius:5px;
+  border-bottom-right-radius:5px;
+  margin-top: 0px;
+  margin-left: 75%;
+  z-index: 1;
+}
+.new-div ul li{
+  list-style: none;
+}
+.new-div ul{
+  margin-left: 0px;
+}
+.new-div ul a{
+  color:darkblue;
+  text-decoration: none;
+}
+
+.new-div ul a:hover{
+  color: white;
+}
+
+.hos-image{
+  height: 60%;
+  width: 100%;
+}
+.hos-image .hospital-image{
+  height: 650px;
+  width: 100%;
+}
+
+.insta{
+  width: 350px;
+}
+.insta i{
+  font-size: 22px;
+  color:black;
+  margin: 3px 0px 0px 5px;
+}
+
+.insta p{
+  margin: 4px 0px 0px 8px;
+}
+
+.facebook{
+  width: 350px;
+}
+
+.facebook i{
+  font-size: 22px;
+  color:black;
+  margin: 3px 0px 0px 5px;
+}
+.facebook p{
+  margin: 4px 0px 0px 8px;
+}
+
+.contect{
+  width: 350px;
+}
+
+.contect i{
+  font-size: 22px;
+  color:black;
+  margin: 3px 0px 0px 5px;
+}
+
+.contect p{
+  margin: 0px 0px 0px 8px;
+}
+
+.linkedin{
+  width: 350px;
+}
+
+.linkedin i{
+  font-size: 22px;
+  color:blue;
+  margin: 3px 0px 0px 5px;
+}
+
+.linkedin p{
+  margin: 0px 0px 0px 8px;
+}
+
+.address{
+  width: 350px;
+}
+
+.address i{
+  font-size: 22px;
+  color:red;
+  margin: 3px 0px 0px 5px;
+}
+
+.address p{
+   margin: 0px 0px 0px 8px;
+   color: blue;
+}
+
+@media (min-width: 610px) and (max-width: 800)
+{
+  .section{
+    gap: 5%;
+  }
+  section a
+  {
+    color: aqua;
+  }
+}
+
+
+@media (min-width: 600px) and (max-width: 800px)
+{
+  .section{
+    gap: 5%;
+  }
+
+  .hos-image .hospital-image{
+    height: 600px;
+  }
+
+  .insta{
+  width: 200px;
+}
+
+.footer{
+  height: 220px;
+}
+
+.insta p{
+  font-size: 14px;
+}
+
+.facebook{
+  width: 230px;
+}
+
+.facebook p{
+  font-size: 14px;
+}
+
+.linkedin{
+  width: 230px;
+}
+
+.linkedin p{
+  font-size: 14px;
+}
+
+.contect{
+  width: 230px;
+}
+
+.contect p{
+  font-size: 14px;
+}
+.address{
+  width: 230px;
+}
+
+.address p{
+  font-size: 14px;
+}
+}
+
+@media (min-width: 800px) and (max-width: 1200px)
+{
+  .footer{
+    height: 200px;
+  }
+
+  .insta{
+  width: 300px;
+}
+
+.insta p{
+  font-size: 14px;
+}
+
+.facebook{
+  width: 300px;
+}
+
+.facebook p{
+  font-size: 14px;
+}
+
+.linkedin{
+  width: 300px;
+}
+
+.linkedin p{
+  font-size: 14px;
+}
+
+.contect{
+  width: 300px;
+}
+
+.contect p{
+  font-size: 14px;
+}
+.address{
+  width: 600px;
+}
+
+.address p{
+  font-size: 14px;
+}
+}
+
+@media (max-width: 600px)
+{
+  #icon{
+    font-size: 23px;
+    margin: 13px 0px 0px 75%;
+    visibility: visible;
+  }
+  .section-div
+{
+  width: 100%;
+}
+
+.section{
+  display: none;
+}
+.footer{
+  height: 300px;
+}
+
+}
+
+@media (max-width:550px)
+{
+  .section{
+  display: none;
+}
+.footer{
+  height: 220px;
+}
+
+.insta{
+  width: 180px;
+}
+
+.insta p{
+  font-size: 12px;
+}
+
+.facebook{
+  width: 180px;
+}
+
+.facebook p{
+  font-size: 12px;
+}
+
+.linkedin{
+  width: 180px;
+}
+.linkedin p{
+  font-size: 12px;
+}
+
+.contect{
+  width: 180px;
+}
+
+.contect p{
+  font-size: 12px;
+}
+.address{
+  width: 180px;
+}
+
+.address p{
+  font-size: 12px;
+}
+
+}
+@media (min-width:600px)
+{
+  .new-div{
+    display: none;
+  }
+}  
+@media (min-width:300px) and (max-width:450px)
+{
+  .footer{
+    height: 260px;
+  }
+}
+                                                                               
+                                                                       Public/stylesheet/login_page.css
+
+body{
+  background-color:rgba(0, 0, 0, 0.5);
+}
+.contener{
+  height: 370px;
+  width: 350px;
+  text-align: center;
+  background-color:white;
+  border-radius: 10px;
+  margin-left: 30%;
+  margin-top: 50px;
+}
+.h3{
+  padding-top: 15px;
+  color:blue;
+  font-size: 22px;
+  font-weight: bold;
+}
+.inputs{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px;
+  margin-top: 40px;
+}
+.inputs input{
+  border: none;
+  outline: none;
+  height: 18px;
+  width: 75%;
+  padding: 5px 0px 5px 6px;
+  margin: 10px 0px 0px 25px;
+  border-radius: 5px;
+  color:black;
+  font-size: 16px;
+  font-family:sans-serif;
+  border: 1px solid darkgray;
+}
+#login{
+  height: 30px;
+  width: 70px;
+  margin: 50px 0px 0px 0px;
+  padding: 6px 12px 6px 12px;
+  outline: none;
+  border: none;
+  border-radius: 5px;
+  background-color: blue;
+  color: white;
+}
+a{
+  color:crimson;
+  text-decoration: none;
+  font-size: 18px;
+}
+
+@media (min-width:400px) and (max-width:500px)
+{
+  .contener{
+    margin-left: 15%;
+    width: 280px;
+  }
+  .inputs input{
+    width: 75%;
+    margin-left: 20px;
+  }
+  .login-or-create{
+    margin: 70px;
+  }
+  
+  body{
+    background-color:white;
+  }
+}
+
+@media (min-width:500px) and (max-width:600px)
+{
+  .contener{
+    margin-left: 22%;
+    width: 280px;
+  }
+  .inputs input{
+    width: 75%;
+    margin-left: 20px;
+  }
+  .login-or-create{
+    margin-top: 30px;
+  }
+}
+
+@media (min-width:300px) and (max-width:400px)
+{
+  .contener{
+    margin-left: 10%;
+    width: 285px;
+  }
+  .login-or-create{
+    margin-top: 60px;
+  }
+  body{
+    background-color: white;
+  }
+}
+@media (min-width:300px) and (max-width:350px)
+{
+  .contener{
+    margin-left: 8%;
+    width: 285px;
+  }
+}
+
+@media (min-width:600px) and (max-width:900px)
+{
+  .contener{
+    width: 350px;
+    height: 370px;
+    margin-left: 28%;
+    margin-top: 50px;
+  }
+  .inputs input{
+    background-color: white;
+  }
+  .login-or-create{
+    margin-top: 30px;
+  }
+}
+@media (min-width:900px) and (max-width:1200px)
+{
+  .contener{
+    width: 350px;
+    height: 370px;
+    margin-left: 30%;
+    margin-top: 50px;
+  }
+  .inputs input{
+    background-color: white;
+  }
+  
+  .login-or-create{
+    margin-top: 30px;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                           public/stylesheet/add.css
+
+body{
+  background-color: rgba(201, 127, 15, 0.637);
+}
+
+.contener{
+  height: 100%;
+  width: 100%;
+}
+
+h3{
+  color: crimson;
+  text-align: center;
+}
+.form-div
+{
+  width: 600px;
+  height: 100%;
+  margin-left: 50px;
+}
+.inputs-div{
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+}
+.inputs-div input
+{
+  width: 250px;
+  padding: 6px 0px 6px 10px;
+  border: none;
+  outline: none;
+  border-radius: 5px;
+}
+
+#margin{
+  margin-top: 10px;
+}
+
+.div{
+  margin-left: 40px;
+}
+.submit
+{
+  outline: none;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  padding: 7px 18px 6px 18px;
+  background-color: crimson;
+  margin: 20px 0px 0px 50px;
+}
+.a{
+  text-decoration: none;
+}
+.cancel{
+  text-decoration: none;
+
+  background-color: rgba(234, 0, 255, 0.897);
+  padding: 6px 10px 6px 10px;
+  border-radius: 4px;
+  color: white;
+  margin: 20px 0px 0px 400px;
+}
+
+@media (max-width:600px)
+{
+  .inputs-div input{
+    width: 220px;
+  }
+  .form-div{
+    margin-left: 30px;
+  }
+}
+
+@media (min-width:300px) and (max-width:500px)
+{
+  .contener h3{
+    font-size: 90%;
+    align-items: center;
+  }
+  .inputs-div{
+    flex-wrap:wrap;
+    flex-direction: column;
+    margin-left: 50px;
+  }
+  .div{
+    margin-left: 0px;
+  }
+  .inputs-div p{
+    font-size: 90%;
+  }
+  .inputs-div input{
+    width: 200px;
+  }
+  .cancel{
+    margin-left: 95px;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                            Public/stylesheet/view-p.css
+
+body{
+  background-color: rgba(156, 156, 8, 0.507);
+}
+
+.pasent{
+  height: 150px;
+  width: 170px;
+  background-color: rgba(0, 0, 0, 0.753);
+  border-radius: 5px;
+  margin-top: 25px;
+}
+.contener{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px;
+}
+.pasent-data p{
+  color: white;
+  font-size: 14px;
+  margin-left: 10px;
+  margin-top: 2px;
+}
+.edit-and-delete{
+  display: flex;
+  gap: 10px;
+  margin-top: 40px;
+  margin-left: 10px;
+}
+.edit-and-delete a{
+  text-decoration: none;
+  color:crimson;
+}
+.go-back{
+  text-decoration: none;
+}
+.none{
+  color: white;
+}
+.edit-and-delete a:hover{
+  border: 1px solid darkgray;
+  border-radius: 4px;
+  background-color: darkgray;
+}
+
+@media (max-width:400px)
+{
+  .contener{
+    flex-wrap: wrap;
+    flex-direction: column;
+    margin-left: 50px;
+  }
+}
+
+
+
+
+
+
+
+
+                                                 Public/stylesheet/view_more.css
+
+.view_more{
+  height: 430px;
+  width: 450px;
+  padding-left: 20px;
+  border-radius: 15px;
+  margin-left: 30%;
+  background-color: aliceblue;
+  display: inline-block;
+  overflow:scroll;
+}
+
+
+@media(max-width:600px){
+  .view_more{
+    margin-left: 8%;
+  }
+}
+
+@media (min-width:300px) and (max-width:400px)
+{
+  .view_more{
+    margin-left: 0%;
+    width: 300px;
+    height: 600px;
+  }
+}
+
+
+
+                                            Public/stylesheet/remove.css
+
+body{
+  background-color:white;
+}
+
+.contener
+{
+  height: 320px;
+  width: 300px;
+  background-color: rgb(54, 75, 75);
+  margin: 20px 0px 0px 30%;
+  border-radius: 8px;
+}
+.contener h3{
+  margin: 10px 0px 0px 100px;
+  font-weight: bold;
+}
+.contener form{
+  margin: 0px 0px 0px 25px;
+  padding-top: 20px;
+  
+}
+.contener form .inputs{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+form .input{
+  width: 220px;
+  border-radius: 3px;
+  outline: none;
+  border: none;
+  font-size: 16px;
+  padding: 5px 0px 7px 5px;
+  background-color: black;
+  color: white;
+}
+#amount{
+  width: 220px;
+  border-radius: 3px;
+  outline: none;
+  border: none;
+  font-size: 17px;
+  padding: 6px 0px 6px 5px;
+  background-color:green;
+  color: black;
+}
+.submit{
+  outline: none;
+  border: none;
+  padding: 5px 10px 5px 10px;
+  margin: 50px 0px 0px 50px;
+  border-radius: 5px;
+  background-color: rgb(194, 194, 19);
+}
+
+.buttons a{
+  text-decoration: none;
+  background-color:blue;
+  padding: 4px 10px 5px 10px;
+  border-radius: 5px;
+  color: white;
+  margin: 5px 0px 0px 20px;
+}
+
+@media (max-width:450px)
+{
+  .contener{
+    height: 30%;
+    width: 65%;
+    margin-left: 50px;
+  }
+  .contener h3{
+    margin-left: 75px;
+  }
+  .inputs .input{
+    width: 200px;
+    padding-left: 4px;
+  }
+
+  #amount{
+    width: 200px;
+  }
+  .buttons{
+    padding-bottom: 10px;
+  }
+  .submit{
+    margin-left: 20px;
+  }
+}
+
+
+                                     Public/stylesheet/for_update.css
+
+
+
+.contener
+{
+  height: 300px;
+  width: 300px;
+  background-color: rgb(54, 75, 75);
+  margin: 20px 0px 0px 250px;
+  border-radius: 8px;
+}
+.contener h3{
+  margin: 10px 0px 0px 100px;
+  font-weight: bold;
+}
+.contener form{
+  margin: 0px 0px 0px 25px;
+  padding-top: 20px;
+  
+}
+.contener form .inputs{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+form .input{
+  width: 250px;
+  border-radius: 3px;
+  outline: none;
+  border: none;
+  padding: 5px 0px 6px 5px;
+  background-color: black;
+  color: white;
+}
+.submit{
+  outline: none;
+  border: none;
+  padding: 5px 20px 5px 20px;
+  margin: 80px 0px 0px 50px;
+  border-radius: 5px;
+  background-color: rgb(194, 194, 19);
+}
+
+.buttons a{
+  text-decoration: none;
+  background-color:blue;
+  padding: 4px 10px 5px 10px;
+  border-radius: 5px;
+  color: white;
+  margin: 5px 0px 0px 20px;
+}
+
+@media (max-width:450px)
+{
+  .contener{
+    height: 30%;
+    width: 65%;
+    margin-left: 50px;
+  }
+  .contener h3{
+    margin-left: 45px;
+  }
+  .inputs .input{
+    width: 200px;
+    padding-left: 0px;
+    padding-left: 4px;
+  }
+  .buttons{
+    padding-bottom: 10px;
+  }
+  .submit{
+    margin-left: 20px;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                   Public/stylesheet/update.css
+
+body{
+  background-color: rgba(201, 127, 15, 0.637);
+}
+
+.contener{
+  height: 100%;
+  width: 100%;
+}
+h2{
+  text-align: center;
+  color: rgba(131, 57, 4, 0.514);
+}
+h3{
+  margin-left: 50px;
+  color: crimson;
+}
+.form-div
+{
+  width: 600px;
+  height: 100%;
+  margin-left: 50px;
+}
+.inputs-div{
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+}
+.inputs-div input
+{
+  width: 250px;
+  padding: 6px 0px 6px 10px;
+  border: none;
+  outline: none;
+  border-radius: 5px;
+}
+/* .inputs{
+  margin-left: 40px;
+} */
+#margin{
+  margin-top: 10px;
+}
+
+.div{
+  margin-left: 40px;
+}
+.submit
+{
+  outline: none;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  padding: 7px 12px 6px 12px;
+  background-color: crimson;
+  margin: 20px 0px 0px 50px;
+}
+.a{
+  text-decoration: none;
+}
+.cancel{
+  text-decoration: none;
+
+  background-color: rgba(234, 0, 255, 0.897);
+  padding: 6px 10px 6px 10px;
+  border-radius: 4px;
+  color: white;
+  margin: 20px 0px 0px 400px;
+}
+.back{
+  text-decoration: none;
+
+  background-color: rgba(128, 120, 8, 0.897);
+  padding: 6px 15px 6px 15px;
+  border-radius: 4px;
+  color: white;
+  margin: 20px 0px 0px 40px;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                      Public/stylesheet/search.css
+
+.search{
+  height: 430px;
+  width: 450px;
+  padding-left: 20px;
+  border-radius: 15px;
+  margin-left: 30%;
+  background-color: aliceblue;
+  display: inline-block;
+}
+
+
+@media(max-width:600px){
+  .search{
+    margin-left: 8%;
+  }
+}
+
+@media (min-width:300px) and (max-width:400px)
+{
+  .search{
+    margin-left: 0%;
+    width: 300px;
+    height: 600px;
+  }
+}
+
+
+
+
+                                      Public/stylesheet/doctor.css
+
+.inputs-div{
+  height: 400px;
+  width: 40%;
+  border: 2.2px solid darkgray;
+  margin-left: 25%;
+  padding: 10px 0px 0px 75px;
+  border-radius: 5px;
+  border-bottom-right-radius: 80px;
+  border-top-left-radius: 80px;
+  margin-top: 50px;
+ }
+
+.doctor_heading{
+  color: crimson;
+  font-size: 21px;
+  margin-left: 13%;
+  margin-top: 5px;
+}
+
+.doctor_input{
+  height: 28px;
+  width: 65%;
+  border-radius: 6px;
+  outline: none;
+  border: 1.5px solid darkgray;
+  font-size: 14px;
+ }
+
+ .submit{
+  height: 30px;
+  width: 75px;
+  color:rgb(212, 62, 7);
+  border-radius: 6px;
+  outline: none;
+  font-size: 16px;
+  cursor: pointer;
+ }
+
+ .cancel{
+  text-decoration: none;
+  border: 1px solid black;
+  padding: 5px 9px 6px 9px;
+  border-radius: 6px;
+  margin-left: 25%;
+  cursor: pointer;
+ }
+
+
+  .cancel:hover{
+
+    font-size: 18px;
+    box-shadow: 2px 2px 2px darkgray;
+  }
+  .submit:hover{
+    font-size: 20px;
+    box-shadow: 2.5px 2px 2px darkgray;
+  }
+
+ .add_cancle{
+  margin: 25px 0px 0px 0px;
+ }
+
+ @media(max-width:600px){
+  .inputs-div{
+    margin-left: 80px;
+    width: 60%;
+    border-bottom-right-radius: 50px;
+    border-top-left-radius: 50px;
+    padding-left: 50px;
+  }
+  .doctor_input{
+    height: 25px;
+    width: 230px;
+  }
+  .cancel{
+    margin-left: 70px;
+  }
+ }
+
+ @media(min-width:600px) and (max-width:800px)
+ {
+  .inputs-div{
+    margin-left: 80px;
+    width: 60%;
+    border-bottom-right-radius: 50px;
+    border-top-left-radius: 50px;
+    padding-left: 50px;
+  }
+  .doctor_input{
+    width: 250px;
+  }
+ }
+
+ @media(min-width:300px) and (max-width:450px){
+  .inputs-div{
+    margin-left: 20px;
+    width: 80%;
+    padding-left: 30px;
+  }
+ }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                     Public/stylesheet/doctor_view.css
+
+
+body{
+  margin-top: 20px;
+}
+
+.doctor{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.doctor_d{
+  height: 130px;
+  width: 150px;
+  border: 3px solid darkgray;
+  border-radius: 10px;
+  box-shadow: 2px 2px 1px 1px rgba(169, 169, 169, 0.53);
+}
+.information p{
+  font-size: 13px;
+  padding-left: 5px ;
+  font-weight: bold;
+}
+
+.add_doctor{
+  text-decoration: none;
+  color:white;
+  background-color: blue;
+  height: 25px;
+  width: 80px;
+  text-align: center;
+  padding: 9px 0px 0px 0px;
+  border-radius: 5px;
+  margin-top: 160px;
+  margin-left: 20px;
+  font-size: 15px;
+}
+.back{
+  background-color: crimson;
+}
+
+@media(min-width:300px) and (max-width:450px)
+{
+  .doctor_d{
+    margin-left: 15px;
+  }
+  .doctor{
+    gap: 10px;
+  }
+  .add_doctor{
+    margin-top: 50px;
+    margin-left: 60px;
+  }
+}
+.delete{
+  text-decoration: none;
+  margin-left: 100px;
+  color: rgb(52, 200, 206);
+}
+
+                                           Public/stylesheet/apoinment.css
+
+.apoinment{
+  height: 400px;
+  width: 40%;
+  border: 2px solid darkgray;
+  display: flex;
+  flex-wrap: wrap;
+  padding: 0px 0px 0px 35px;
+  margin-left: 30%;
+  border-radius: 10px;
+  margin-top: 50px;
+}
+.inputdiv
+{
+  display: flex;
+  flex-wrap: wrap;
+  margin-bottom: 60px;
+}
+
+.inputdiv p{
+  width: 70%;
+  color: darkgray;
+}
+
+.apoinment h2{
+  margin-left: 25%;
+  color: rgba(76, 0, 130, 0.724);
+}
+
+.apoinment .input{
+  height: 23px;
+  width: 70%;
+  outline: none;
+  border: 2px solid darkgray;
+  border-radius: 5px;
+  padding:3px 0px 3px 5px;
+  font-size: 14px;
+}
+
+.ok{
+  height: 33px;
+  width: 65px;
+  outline: none;
+  border:  2px solid darkgray;
+  border-radius: 6px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.ok_cancel{
+  margin-left: 30px;
+}
+
+.ok_cancel a{
+  text-decoration: none;
+  border: 2px solid darkgray;
+  padding: 5px 8px 7px 8px;
+  border-radius: 6px;
+  margin-left: 80px;
+  font-size: 16px;
+}
+.ok:hover{
+  border-top-color: yellow;
+  border-left-color: blue;
+  border-right-color: darkred;
+  border-bottom-color: green;
+  box-shadow: 2px 2px 2px darkgray;
+  color: crimson;
+  font-size: 18px;
+}
+.ok_cancel a:hover{
+   border-top-color: yellow;
+  border-left-color: blue;
+  border-right-color: darkred;
+  border-bottom-color: green;
+  box-shadow: 2px 2px 2px darkgray;
+  color: crimson;
+  font-size: 18px;
+}
+
+@media (min-width:500px) and (max-width:600px){
+  .apoinment{
+    width: 60%;
+    margin-left: 15%;
+  }
+}
+
+@media (min-width:350px) and (max-width:450px){
+  .apoinment{
+    width: 67%;
+    margin-left: 10%;
+  }
+
+  .ok_cancel a{
+    margin-left: 50px;
+  }
+  .ok_cancel{
+    margin-left: 20px;
+  }
+}
+
+@media (min-width:400px) and (max-width:500px){
+  .apoinment{
+    width: 67%;
+    margin-left: 10%;
+  }
+
+  .ok_cancel a{
+    margin-left: 50px;
+  }
+  .ok_cancel{
+    margin-left: 20px;
+  }
+}
+
+@media (min-width:700px) and (max-width:800px){
+  .apoinment{
+    width: 60%;
+    margin-left: 15%;
+  }
+
+
+}
+
+@media (min-width:600px) and (max-width:700px){
+  .apoinment{
+    width: 60%;
+    margin-left: 15%;
+  }
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                    Public/stylesheet/view_apoin.css
+
+a{
+  text-decoration: none;
+  border: 2px solid darkgray;
+  padding: 6px 15px 6px 15px;
+  border-radius: 6px;
+  background-color:cornflowerblue;
+  margin: 150px 0px 0px 150px;
+}
+
+.apoinmentData{
+  height: 370px;
+  width: 350px;
+  border: 2px solid darkgray;
+  padding-left: 20px;
+  border-radius: 15px;
+  margin-left: 30%;
+}
+
+@media(max-width:600px){
+  .apoinmentData{
+    margin-left: 13%;
+  }
+}
+
+@media (min-width:300px) and (max-width:400px)
+{
+  .apoinmentData{
+    margin-left: 0%;
+    width: 300px;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                               Public/stylesheet/apoinment_view.css
+
+
+body{
+  margin-top: 20px;
+}
+
+.doctor{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.doctor_d{
+  height: 150px;
+  width: 180px;
+  border: 3px solid darkgray;
+  border-radius: 10px;
+  box-shadow: 2px 2px 1px 1px rgba(169, 169, 169, 0.53);
+}
+
+.information p{
+  font-size: 13px;
+  padding-left: 5px ;
+  font-weight: bold;
+}
+
+.add_doctor{
+  text-decoration: none;
+  color:white;
+  background-color: blue;
+  height: 25px;
+  width: 80px;
+  text-align: center;
+  padding: 9px 0px 0px 0px;
+  border-radius: 5px;
+  margin-top: 160px;
+  margin-left: 20px;
+  font-size: 15px;
+}
+
+.back{
+  background-color: crimson;
+}
+
+@media(min-width:300px) and (max-width:450px)
+{
+  .doctor_d{
+    margin-left: 15px;
+  }
+  .doctor{
+    gap: 10px;
+  }
+  .add_doctor{
+    margin-top: 50px;
+    margin-left: 60px;
+  }
+}
+
+.view{
+  text-decoration: none;
+  margin-left: 20px;
+  color: rgb(114, 91, 8);
+}
+.delete{
+  text-decoration: none;
+  margin-left: 60px;
+  color: rgb(114, 91, 8);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                              models/add.js
+
+const mongoose=require('mongoose');
+
+const mongoSchema=new mongoose.Schema({
+  pasent_name:String,
+  address:String,
+  mobile_no:String,
+  gender:String,
+  age:String,
+  state:String,
+  distric:String,
+  amount:Number,
+  date:{type:Date,default:Date.now()}
+})
+
+module.exports=mongoose.model("pasent",mongoSchema);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                        models/apoinment.js
+
+const { default: mongoose } = require('mongoose');
+const mogoose=require('mongoose');
+
+const appoinmentSchema=new mongoose.Schema({
+  patientId:String,
+  doctorId:String,
+  date:String
+});
+
+module.exports=mongoose.model("appoinmentData",appoinmentSchema);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                                 models/create.js
+
+const mongoose=require('mongoose');
+
+
+let UsersSchema=new mongoose.Schema({
+  UserName:String,
+  Password:String,
+  Age:Number,
+  Mobile_no:Number
+})
+
+module.exports=mongoose.model("Users",UsersSchema);
+models/doctor.js
+
+const { default: mongoose } = require('mongoose');
+const mongoos=require('mongoose');
+
+const doctorschema=new mongoose.Schema({
+  name:String,
+  specialization:String,
+  timing:String
+});
+
+module.exports=mongoose.model("doctor",doctorschema);

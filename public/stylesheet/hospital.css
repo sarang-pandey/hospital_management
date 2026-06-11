@@ -1,0 +1,385 @@
+ body{
+  padding: 0px;
+  margin: 0px;
+ }
+ main{
+  height: 100%;
+  width: 100%;
+ }
+ 
+.section{
+  display: flex;
+  gap: 14%;
+  align-items: center;
+  margin-left: 8%;
+}
+#icon{
+  margin-top: 1px;
+  margin-left: 1px;
+  visibility: hidden;
+  cursor: pointer;
+}
+.section-div
+{
+  display: flex;
+  height: 52px;
+  width: 100%;
+  background-color:blue;
+}
+
+
+.logo-img img{
+  height: 50px;
+  width: 50px;
+  border-radius: 50%;
+  margin-top: 0.95px;
+  margin-left: 0.7px;
+  cursor: pointer;
+}
+.section a{
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.img-1{
+  overflow: hidden;
+}
+.section a{
+  text-decoration: none;
+  color: white;
+}
+.login-create{          
+  display: flex;
+}
+
+.div{
+  height: 0px;
+  width: 0px;
+}
+
+.select{
+  height: 30px;
+  width: 130px;
+  border: 3px solid darkgray;
+  outline: none;
+  border-radius: 5px;
+}
+
+.footer{
+  height: 120px;
+  width: 100%;
+  background-color:blue;
+  /* background-color: rgba(0, 0, 0, 0.293); */
+  margin-top: 50px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  padding-top: 5px;
+}
+.new-div{
+  height: 160px;
+  width: 100px;
+  background-color:rgba(0, 0, 0, 0.712);
+  margin-top: 50px;
+  display: flex;
+  border-bottom-left-radius:5px;
+  border-bottom-right-radius:5px;
+  margin-top: 0px;
+  margin-left: 75%;
+  z-index: 1;
+}
+.new-div ul li{
+  list-style: none;
+}
+.new-div ul{
+  margin-left: 0px;
+}
+.new-div ul a{
+  color:darkblue;
+  text-decoration: none;
+}
+
+.new-div ul a:hover{
+  color: white;
+}
+
+.hos-image{
+  height: 60%;
+  width: 100%;
+}
+.hos-image .hospital-image{
+  height: 650px;
+  width: 100%;
+  object-fit: cover;
+}
+
+.insta{
+  width: 350px;
+}
+.insta i{
+  font-size: 22px;
+  color:rgb(0, 0, 0);
+  margin: 3px 0px 0px 5px;
+}
+
+.insta p{
+  margin: 4px 0px 0px 8px;
+  color: rgba(240, 248, 255, 0.607);
+}
+
+.facebook{
+  width: 350px;
+}
+
+.facebook i{
+  font-size: 22px;
+  color:black;
+  margin: 3px 0px 0px 5px;
+}
+.facebook p{
+  margin: 4px 0px 0px 8px;
+  color: rgba(240, 248, 255, 0.607);
+}
+
+.contect{
+  width: 350px;
+}
+
+.contect i{
+  font-size: 22px;
+  color:black;
+  margin: 3px 0px 0px 5px;
+}
+
+.contect p{
+  margin: 0px 0px 0px 8px;
+  color: rgba(240, 248, 255, 0.607);
+}
+
+.linkedin{
+  width: 350px;
+}
+
+.linkedin i{
+  font-size: 22px;
+  color:black;
+  margin: 3px 0px 0px 5px;
+}
+
+.linkedin p{
+  margin: 0px 0px 0px 8px;
+  color: rgba(240, 248, 255, 0.607);
+}
+
+.address{
+  width: 350px;
+}
+
+.address i{
+  font-size: 22px;
+  color:red;
+  margin: 3px 0px 0px 5px;
+}
+
+.address p{
+   margin: 0px 0px 0px 8px;
+   color:burlywood;
+}
+
+@media (min-width: 610px) and (max-width: 800)
+{
+  .section{
+    gap: 5%;
+  }
+  section a
+  {
+    color: aqua;
+  }
+}
+
+
+@media (min-width: 600px) and (max-width: 800px)
+{
+  .section{
+    gap: 5%;
+  }
+
+  .hos-image .hospital-image{
+    height: 600px;
+  }
+
+  .insta{
+  width: 200px;
+}
+
+.footer{
+  height: 220px;
+}
+
+.insta p{
+  font-size: 14px;
+}
+
+.facebook{
+  width: 230px;
+}
+
+.facebook p{
+  font-size: 14px;
+}
+
+.linkedin{
+  width: 230px;
+}
+
+.linkedin p{
+  font-size: 14px;
+}
+
+.contect{
+  width: 230px;
+}
+
+.contect p{
+  font-size: 14px;
+}
+.address{
+  width: 230px;
+}
+
+.address p{
+  font-size: 14px;
+}
+}
+
+@media (min-width: 800px) and (max-width: 1200px)
+{
+  .footer{
+    height: 200px;
+  }
+
+  .insta{
+  width: 300px;
+}
+
+.insta p{
+  font-size: 14px;
+}
+
+.facebook{
+  width: 300px;
+}
+
+.facebook p{
+  font-size: 14px;
+}
+
+.linkedin{
+  width: 300px;
+}
+
+.linkedin p{
+  font-size: 14px;
+}
+
+.contect{
+  width: 300px;
+}
+
+.contect p{
+  font-size: 14px;
+}
+.address{
+  width: 600px;
+}
+
+.address p{
+  font-size: 14px;
+}
+}
+
+@media (max-width: 600px)
+{
+  #icon{
+    font-size: 23px;
+    margin: 13px 0px 0px 75%;
+    visibility: visible;
+  }
+  .section-div
+{
+  width: 100%;
+}
+
+.section{
+  display: none;
+}
+.footer{
+  height: 300px;
+}
+
+}
+
+@media (max-width:550px)
+{
+  .section{
+  display: none;
+}
+.footer{
+  height: 220px;
+}
+
+.insta{
+  width: 180px;
+}
+
+.insta p{
+  font-size: 12px;
+}
+
+.facebook{
+  width: 180px;
+}
+
+.facebook p{
+  font-size: 12px;
+}
+
+.linkedin{
+  width: 180px;
+}
+
+.linkedin p{
+  font-size: 12px;
+}
+
+.contect{
+  width: 180px;
+}
+
+.contect p{
+  font-size: 12px;
+}
+.address{
+  width: 180px;
+}
+
+.address p{
+  font-size: 12px;
+}
+
+}
+
+@media (min-width:600px)
+{
+  .new-div{
+    display: none;
+  }
+}  
+
+@media (min-width:300px) and (max-width:450px)
+{
+  .footer{
+    height: 260px;
+  }
+
+}

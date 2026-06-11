@@ -1,0 +1,89 @@
+body{
+  background-color:white;
+}
+
+.contener
+{
+  height: 320px;
+  width: 300px;
+  background-color: rgb(54, 75, 75);
+  margin: 20px 0px 0px 30%;
+  border-radius: 8px;
+}
+.contener h3{
+  margin: 10px 0px 0px 100px;
+  font-weight: bold;
+}
+.contener form{
+  margin: 0px 0px 0px 25px;
+  padding-top: 20px;
+  
+}
+.contener form .inputs{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+form .input{
+  width: 220px;
+  border-radius: 3px;
+  outline: none;
+  border: none;
+  font-size: 16px;
+  padding: 5px 0px 7px 5px;
+  background-color: black;
+  color: white;
+}
+#amount{
+  width: 220px;
+  border-radius: 3px;
+  outline: none;
+  border: none;
+  font-size: 17px;
+  padding: 6px 0px 6px 5px;
+  background-color:green;
+  color: black;
+}
+.submit{
+  outline: none;
+  border: none;
+  padding: 5px 10px 5px 10px;
+  margin: 50px 0px 0px 50px;
+  border-radius: 5px;
+  background-color: rgb(194, 194, 19);
+}
+
+.buttons a{
+  text-decoration: none;
+  background-color:blue;
+  padding: 4px 10px 5px 10px;
+  border-radius: 5px;
+  color: white;
+  margin: 5px 0px 0px 20px;
+}
+
+@media (max-width:450px)
+{
+  .contener{
+    height: 30%;
+    width: 65%;
+    margin-left: 50px;
+  }
+  .contener h3{
+    margin-left: 75px;
+  }
+  .inputs .input{
+    width: 200px;
+    padding-left: 4px;
+  }
+
+  #amount{
+    width: 200px;
+  }
+  .buttons{
+    padding-bottom: 10px;
+  }
+  .submit{
+    margin-left: 20px;
+  }
+}
